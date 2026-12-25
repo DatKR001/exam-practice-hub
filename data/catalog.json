@@ -1,0 +1,14 @@
+{
+  "defaultSubject": "det101c",
+  "subjects": [
+    {
+      "id": "det101c",
+      "code": "DET101c",
+      "name": "Design Thinking for Innovation (DET101c)",
+      "desc": "262 câu ôn tập DET101c từ Google Slides, có bản dịch tiếng Việt và trạng thái đối chiếu từng câu.",
+      "icon": "💡",
+      "dataFile": "data/det101c.json",
+      "questionCount": 262
+    }
+  ]
+}
