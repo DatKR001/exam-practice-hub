@@ -1,6 +1,6 @@
 # 🎯 Exam Practice Hub (v3.0 — Modular • Smart Review)
 
-> **Trang web trực tuyến:** [https://datkr001.github.io/rmc301-quiz/](https://datkr001.github.io/rmc301-quiz/)
+> **Trang web trực tuyến:** [https://datkr001.github.io/exam-practice-hub/](https://datkr001.github.io/exam-practice-hub/)
 
 Ứng dụng web ôn tập trắc nghiệm tương tác đa môn (kiến trúc tách dữ liệu JSON động), hỗ trợ **Ôn trọng tâm (Smart Review)**, **Thi thử bấm giờ**, **Thẩm định & dịch nghĩa chi tiết**, và **Đồng bộ tiến độ đa thiết bị qua Firebase Realtime Database**.
 
