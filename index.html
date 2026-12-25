@@ -1722,7 +1722,7 @@
             <!-- Left Column: Quiz Card -->
             <div class="quiz-card">
                 <div class="card-header">
-                    <span class="q-badge" id="q-badge">Câu 1 / 380 (Slide 7)</span>
+                    <span class="q-badge" id="q-badge">Câu 1</span>
                     <div class="header-btn-group">
                         <button class="btn-exp-toggle" id="btn-exp-toggle" onclick="toggleAutoExplanation()" title="Bật/Tắt tự động hiện giải thích chi tiết sau khi xác nhận">
                             <span id="exp-toggle-icon">💡</span>
@@ -1919,7 +1919,7 @@
                 <button class="btn-modal-close" onclick="closeModal('exam-modal')">✕</button>
             </div>
             <p class="modal-desc">
-                Hệ thống sẽ lấy ngẫu nhiên câu hỏi từ kho 380 câu để bạn làm bài thi như thật. Trong lúc thi sẽ <strong>không hiện đáp án hay giải thích</strong>, có đồng hồ đếm ngược và tính điểm khi nộp bài!
+                Hệ thống sẽ lấy ngẫu nhiên câu hỏi từ kho câu hỏi của môn hiện tại để bạn làm bài thi như thật. Trong lúc thi sẽ <strong>không hiện đáp án hay giải thích</strong>, có đồng hồ đếm ngược và tính điểm khi nộp bài!
             </p>
 
             <div class="exam-option-card selected" id="opt-exam-30" onclick="selectExamConfig(30, 40)">
@@ -1933,7 +1933,7 @@
             <div class="exam-option-card" id="opt-exam-50" onclick="selectExamConfig(50, 60)">
                 <div>
                     <div style="font-weight: bold; color: #fff; font-size: 0.95rem;">🎯 Format Thi Thật (50 câu - 60 phút)</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8;">Chuẩn cấu trúc bài thi kết thúc học phần RMC301</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Chuẩn cấu trúc bài thi kết thúc học phần</div>
                 </div>
                 <div style="font-weight: 800; color: #f97316; font-size: 1.1rem;">60:00</div>
             </div>
@@ -2014,7 +2014,7 @@
             <div class="stat-grid">
                 <div class="stat-box">
                     <div class="stat-box-val" id="an-completed" style="color: #38bdf8;">0%</div>
-                    <div class="stat-box-lbl">Đã làm (<span id="an-answered-num">0</span>/380)</div>
+                    <div class="stat-box-lbl">Đã làm (<span id="an-answered-num">0</span>/<span id="an-total-num">0</span>)</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-box-val" id="an-accuracy" style="color: #4ade80;">0%</div>
@@ -2126,7 +2126,7 @@
                 <!-- Live Gemini Key Setup / Status Container -->
                 <div id="ai-key-container"></div>
                 <div style="font-size: 0.8rem; font-weight: 700; color: #38bdf8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-                    <span>💬 Cố Vấn Học Thuật Đồng Hành (Mentor RMC301 - Arthur Asa Berger):</span>
+                    <span>💬 Cố Vấn Học Thuật Đồng Hành (AI Mentor):</span>
                     <span style="font-size: 0.7rem; color: #94a3b8; font-weight: normal;">* Phân tích bẫy nhận thức · Đối chiếu giáo trình kinh điển</span>
                 </div>
                 <div class="ai-chat-history" id="ai-chat-history">
@@ -2474,7 +2474,8 @@
                 const simplePairs = [
                     ['rmc301_active_user', 'examhub_active_user'],
                     ['rmc301_current_index', 'examhub_current_index'],
-                    ['rmc301_auto_explanation', 'examhub_auto_explanation']
+                    ['rmc301_auto_explanation', 'examhub_auto_explanation'],
+                    ['rmc301_gemini_api_key', 'examhub_gemini_api_key']
                 ];
                 simplePairs.forEach(([oldKey, newKey]) => {
                     if (localStorage.getItem(newKey) === null && localStorage.getItem(oldKey) !== null) {
@@ -2809,7 +2810,7 @@
         function listenToCommunityComments() {
             if (!firebaseDb) return;
             if (communityCommentsGlobalRef) communityCommentsGlobalRef.off();
-            const subId = currentSubjectId || 'rmc301';
+            const subId = currentSubjectId || catalogDefaultSubjectId;
             communityCommentsGlobalRef = firebaseDb.ref(`quiz_comments/${subId}`);
             communityCommentsGlobalRef.on('value', snapshot => {
                 communityCommentsMap = {};
@@ -3310,7 +3311,7 @@ function toggleCommentsSidebar() {
                 currentCommentsRef.off();
             }
 
-            const subId = currentSubjectId || 'rmc301';
+            const subId = currentSubjectId || catalogDefaultSubjectId;
             currentCommentsRef = firebaseDb.ref(`quiz_comments/${subId}/q_${qIdx}`);
             currentCommentsRef.on('value', snapshot => {
                 const data = snapshot.val() || {};
@@ -3458,7 +3459,7 @@ function toggleCommentsSidebar() {
                 return;
             }
 
-            const subId = currentSubjectId || 'rmc301';
+            const subId = currentSubjectId || catalogDefaultSubjectId;
             firebaseDb.ref(`quiz_comments/${subId}/q_${qIdx}/${commentId}`).update({
                 content: newContent,
                 edited: true,
@@ -3487,7 +3488,7 @@ function toggleCommentsSidebar() {
                 return;
             }
 
-            const subId = currentSubjectId || 'rmc301';
+            const subId = currentSubjectId || catalogDefaultSubjectId;
             firebaseDb.ref(`quiz_comments/${subId}/q_${qIdx}/${commentId}`).remove().then(() => {
                 showToast("Đã xóa thảo luận thành công!");
             }).catch(err => {
@@ -3587,7 +3588,7 @@ function toggleCommentsSidebar() {
             }
 
             if (firebaseDb) {
-                const subId = currentSubjectId || 'rmc301';
+                const subId = currentSubjectId || catalogDefaultSubjectId;
                 const qRef = firebaseDb.ref(`quiz_comments/${subId}/q_${qIdx}`);
                 qRef.push(newComment).then(() => {
                     showToast('💬 Đã gửi thảo luận thành công!');
@@ -3608,7 +3609,7 @@ function toggleCommentsSidebar() {
             }
 
             const userKey = currentUser.email.replace(/[.#$[\]]/g, '_');
-            const subId = currentSubjectId || 'rmc301';
+            const subId = currentSubjectId || catalogDefaultSubjectId;
             const commentRef = firebaseDb.ref(`quiz_comments/${subId}/q_${qIdx}/${commentId}`);
 
             commentRef.transaction(comment => {
@@ -3829,14 +3830,14 @@ function toggleCommentsSidebar() {
             const headerBtn = document.getElementById('btn-gemini-key-status');
             if (!container) return;
 
-            const savedKey = localStorage.getItem('rmc301_gemini_api_key') || '';
+            const savedKey = localStorage.getItem('examhub_gemini_api_key') || '';
             const engineBadge = savedKey ? 'Live Gemini 1.5 Flash' : 'Arthur Asa Berger Ground Truth (Tích hợp sẵn)';
 
             container.innerHTML = `
                 <div class="ai-live-active-bar" style="background: #022c22; border: 1px solid #22c55e60; color: #4ade80; padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                     <div style="display:flex; align-items:center; gap:6px;">
                         <span style="display:inline-block; width:8px; height:8px; background:#22c55e; border-radius:50%; box-shadow:0 0 6px #22c55e;"></span>
-                        <span><strong>AI Mentor RMC301</strong>: Đã kích hoạt sẵn · ${engineBadge} (Trực tuyến)</span>
+                        <span><strong>AI Mentor ${currentSubject.code}</strong>: Đã kích hoạt sẵn · ${engineBadge} (Trực tuyến)</span>
                     </div>
                     <button class="btn-change-key" onclick="toggleCustomKeyInput()" title="Cài đặt API Key riêng nếu muốn">${savedKey ? 'Đổi Key' : '⚙️ Key riêng'}</button>
                 </div>
@@ -3871,7 +3872,7 @@ function toggleCommentsSidebar() {
                 alert('Vui lòng dán Gemini API Key hợp lệ (bắt đầu bằng AIzaSy...)');
                 return;
             }
-            localStorage.setItem('rmc301_gemini_api_key', key);
+            localStorage.setItem('examhub_gemini_api_key', key);
             showToast('✅ Đã kích hoạt thành công Live Gemini AI! Bạn có thể bắt đầu trò chuyện.');
             renderGeminiKeyUI();
             
@@ -3886,7 +3887,7 @@ function toggleCommentsSidebar() {
 
         function clearGeminiApiKey() {
             if (confirm('Bạn có muốn xóa API Key hiện tại để nhập key khác không?')) {
-                localStorage.removeItem('rmc301_gemini_api_key');
+                localStorage.removeItem('examhub_gemini_api_key');
                 showToast('Đã xóa API Key.');
                 renderGeminiKeyUI();
             }
@@ -3921,26 +3922,9 @@ function toggleCommentsSidebar() {
             container.scrollTop = container.scrollHeight;
 
             const q = quizData[activeReportQIdx];
-            const apiKey = localStorage.getItem('rmc301_gemini_api_key');
+            const apiKey = localStorage.getItem('examhub_gemini_api_key');
 
-            const systemPrompt = currentSubjectId === 'det101c'
-                ? 'Bạn hỗ trợ môn Tư duy thiết kế DET101c. Dùng nội dung câu hỏi và bằng chứng được cung cấp. Phân biệt đáp án Speaker Notes với kết quả đối chiếu độc lập. Khi thiếu nguồn, nói rõ mức độ chắc chắn và không tự đặt trích dẫn, số trang, hoặc nội dung bài giảng.'
-                : `Bạn là Cố vấn Học thuật (Academic Mentor) môn Phương pháp Nghiên cứu Truyền thông (RMC301) - Giáo trình Arthur Asa Berger (Media and Communication Research Methods).
-
-QUY TẮC BẮT BUỘC (TUÂN THỦ 100% CẤU TRÚC 3 PHẦN):
-Mọi câu trả lời giải thích / phản biện BẮT BUỘC phải trình bày theo đúng cấu trúc 3 phần sau, không thêm lời chào hoa mỹ lan man:
-
-3. Phân tích & Dẫn chứng giáo trình
-
-o  Nguồn dữ liệu: Giáo trình Media and Communication Research Methods của Arthur Asa Berger — [Chương X (Tên chương), phần định nghĩa mở đầu chương/mục...]
-
-o  Nội dung chứng minh:
-   o [Trích dẫn định nghĩa/lý thuyết cốt lõi của Arthur Asa Berger kèm thuật ngữ gốc tiếng Anh trong ngoặc đơn, làm rõ vì sao đáp án chuẩn là khoa học, chỉ ra vì sao người học lại băn khoăn hoặc có góc nhìn như vậy (phân tích bẫy nhận thức / bẫy từ ngữ)].
-
-o  Lập luận loại trừ & Mẹo nhớ nhanh:
-   o  [Phương án A/B/C/D người học nêu hoặc các phương án gây nhiễu]: Thuộc chức năng của [khái niệm/phương pháp khác], không phải bản chất cốt lõi của [khái niệm trong đề].
-   o  [Phương án khác nếu có]: ...
-   o  Mẹo nhớ: [Khái niệm] = [Bản chất cốt lõi] -> [Từ khóa đáp án chuẩn tiếng Anh (Dịch nghĩa)].`;
+            const systemPrompt = `Bạn là Cố vấn Học thuật (Academic Mentor) hỗ trợ môn ${currentSubject.name} (${currentSubject.code}). Dùng nội dung câu hỏi, đáp án và bằng chứng được cung cấp. Phân biệt rõ đáp án Speaker Notes với kết quả đối chiếu giáo trình độc lập. Khi thiếu nguồn, nói rõ mức độ chắc chắn và không tự bịa trích dẫn hay số trang. Trình bày súc tích theo 3 phần: (1) Nguồn dữ liệu, (2) Nội dung chứng minh, (3) Lập luận loại trừ phương án nhiễu & Mẹo nhớ nhanh.`;
 
             const promptText = `Thông tin câu hỏi đang thảo luận:
 - Câu số: ${q.q_num} (Slide ${q.slide_num})
@@ -4156,7 +4140,7 @@ Hãy trả lời theo đúng cấu trúc chuẩn 3 phần (Nguồn dữ liệu, 
             q.ai_audit = updatedAudit;
 
             // 2. Persist to Firebase RTDB via REST PUT
-            const subId = currentSubjectId || 'rmc301';
+            const subId = currentSubjectId || catalogDefaultSubjectId;
             try {
                 await fetch(`https://rmc301-quiz-default-rtdb.asia-southeast1.firebasedatabase.app/quiz_custom_audits/${subId}/q_${activeReportQIdx}.json`, {
                     method: 'PUT',
@@ -4184,7 +4168,7 @@ Hãy trả lời theo đúng cấu trúc chuẩn 3 phần (Nguồn dữ liệu, 
 
         async function fetchAllCustomAudits() {
             try {
-                const subId = currentSubjectId || 'rmc301';
+                const subId = currentSubjectId || catalogDefaultSubjectId;
                 const res = await fetch(`https://rmc301-quiz-default-rtdb.asia-southeast1.firebasedatabase.app/quiz_custom_audits/${subId}.json`);
                 if (!res.ok) return;
                 const audits = await res.json();
@@ -5668,6 +5652,8 @@ function retryCurrentQuestion() {
 
             document.getElementById('an-completed').textContent = `${compPercent}%`;
             document.getElementById('an-answered-num').textContent = answered;
+            const anTotal = document.getElementById('an-total-num');
+            if (anTotal) anTotal.textContent = quizData.length;
             document.getElementById('an-accuracy').textContent = `${accuracy}%`;
             document.getElementById('an-wrong-cnt').textContent = wrong;
             document.getElementById('an-notes-cnt').textContent = Object.values(communityCommentsMap || {}).filter(cnt => cnt > 0).length;
